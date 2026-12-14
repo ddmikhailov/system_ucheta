@@ -578,19 +578,21 @@ export default function DayJournal({
                 ))}
               </p>
 
-              <RosterTable
-                roster={roster}
-                pending={pending}
-                markCodes={markCodes}
-                thresholds={thresholds}
-                reviewMode={reviewMode}
-                onMark={setStudentMark}
-                onComment={setShowCommentFor}
-                onPeriod={(studentId, period) => {
-                  setEditPeriod(period);
-                  setShowPeriodForm(studentId);
-                }}
-              />
+              <div className="table-scroll">
+                <RosterTable
+                  roster={roster}
+                  pending={pending}
+                  markCodes={markCodes}
+                  thresholds={thresholds}
+                  reviewMode={reviewMode}
+                  onMark={setStudentMark}
+                  onComment={setShowCommentFor}
+                  onPeriod={(studentId, period) => {
+                    setEditPeriod(period);
+                    setShowPeriodForm(studentId);
+                  }}
+                />
+              </div>
             </>
           )}
         </div>

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api } from "../../api/client";
 import type { RosterEntry, RosterResponse } from "../../api/types";
+import FeedbackHost from "../../components/FeedbackHost";
 import { renderPage } from "../../test/utils";
 import { todayIso } from "../../utils/date";
 import GroupJournalTab from "./GroupJournalTab";
@@ -293,14 +294,17 @@ describe("GroupJournalTab — исправления прошлых дней н�
     const user = userEvent.setup();
     mockApi(roster([entry(1, "Алексеев Пётр")]));
     withChanges([CHANGE]);
-    renderPage(<GroupJournalTab />, { role: "dept_head" });
+    renderPage(<><GroupJournalTab /><FeedbackHost /></>, { role: "dept_head" });
     const list = await screen.findByRole("region", { name: "Исправления на проверке" });
-    vi.spyOn(window, "prompt").mockReturnValueOnce("").mockReturnValueOnce("Нет справки");
     await user.click(within(list).getByRole("button", { name: "Отклонить" }));
+    const dialog = await screen.findByRole("alertdialog");
+    const reject = within(dialog).getByRole("button", { name: "Отклонить" });
+    expect(reject).toBeDisabled();
     expect(post).not.toHaveBeenCalled();
-    expect(within(list).getByText("Напишите, почему исправление отклонено")).toBeInTheDocument();
+
     post.mockResolvedValue({ ...CHANGE, status: "rejected" });
-    await user.click(within(list).getByRole("button", { name: "Отклонить" }));
+    await user.type(within(dialog).getByRole("textbox"), "Нет справки");
+    await user.click(reject);
     expect(post).toHaveBeenCalledWith("/attendance-changes/5/reject", { comment: "Нет справки" });
   });
 

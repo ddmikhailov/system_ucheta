@@ -1,4 +1,5 @@
 """Единая загрузка контингента из Excel-шаблона: синтетические ФИО."""
+import os
 import datetime
 import io
 
@@ -326,7 +327,8 @@ def test_cli_preview_apply_report_and_passwords(digital, db, tmp_path, monkeypat
     done = cli.run(str(path), True, options(issue_passwords=True), issue_passwords_file=str(passwords), report_file=str(report_file))
     assert not done.blocked and db.query(Student).count() == 3
     assert "ЗАПИСЬ" in report_file.read_text(encoding="utf-8") and "kuratova.m" in passwords.read_text(encoding="utf-8-sig")
-    assert oct(passwords.stat().st_mode & 0o777) == "0o600"
+    if os.name == "posix":
+        assert oct(passwords.stat().st_mode & 0o777) == "0o600"
 
     blocked_file = tmp_path / "bad.xlsx"
     blocked_file.write_bytes(book(students=[["Иванов", "Иван", "", "НЕТТАКОЙ", "", ""]]))

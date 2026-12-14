@@ -44,7 +44,7 @@ test.beforeAll(async ({ request }) => {
   expect(task.ok(), await task.text()).toBeTruthy()
 })
 
-test('главные экраны куратора на 375 px без горизонтальной прокрутки', async ({ page }) => {
+test('главные экраны куратора без горизонтальной прокрутки', async ({ page }) => {
   await page.goto('/login')
   await expectNoHorizontalScroll(page, 'Вход')
   await page.getByLabel('Логин').fill(CURATOR.username)
@@ -72,7 +72,7 @@ test('главные экраны куратора на 375 px без гориз
     expect(box, 'панель колокольчика открылась').not.toBeNull()
     // Панель целиком на экране: раньше на телефоне она уходила за левый край.
     expect(box!.x).toBeGreaterThanOrEqual(0)
-    expect(box!.x + box!.width).toBeLessThanOrEqual(375)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
     if (process.env.E2E_SCREENSHOTS) await page.screenshot({ path: `${process.env.E2E_SCREENSHOTS}/Уведомления.png` })
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Уведомления' }).click()

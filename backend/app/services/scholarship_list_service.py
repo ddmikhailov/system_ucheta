@@ -178,4 +178,3 @@ def build_docx(group: StudyGroup, today: datetime.date, kinds: list[Kind]) -> by
         for name, xml in parts.items():
             dst.writestr(name, xml.encode("utf-8"))
     return out.getvalue()
-

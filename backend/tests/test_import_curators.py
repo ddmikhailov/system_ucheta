@@ -1,4 +1,5 @@
 """Назначение кураторов по списку: синтетические ФИО."""
+import os
 import datetime
 
 import pytest
@@ -137,7 +138,8 @@ def test_issue_passwords_only_with_apply_and_to_curators_without_one(kiber, db, 
     assert stats["временных паролей выдано"] == 2
     rows = [line.split(";") for line in out.read_text(encoding="utf-8-sig").splitlines()]
     assert rows[0] == ["ФИО", "Отделение", "Логин", "Временный пароль"] and len(rows) == 3
-    assert oct(out.stat().st_mode & 0o777) == "0o600"
+    if os.name == "posix":
+        assert oct(out.stat().st_mode & 0o777) == "0o600"
     by_login = {r[2]: r[3] for r in rows[1:]}
     komlev = db.query(User).filter_by(username="komlev.g").one()
     assert komlev.must_change_password and verify_password(by_login["komlev.g"], komlev.password_hash)
